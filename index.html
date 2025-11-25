@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fahz-Hub Authentication System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #00ffff;
+            --secondary: #ff00ff;
+            --accent: #00ff88;
+            --background: #0a0a0a;
+            --surface: rgba(255, 255, 255, 0.05);
+            --text: #ffffff;
+            --text-secondary: #888888;
+            --error: #ff4444;
+            --success: #00ff88;
+            --warning: #ffaa00;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c0c0c, #1a1a2e, #16213e);
+            color: var(--text);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .matrix-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.1;
+        }
+
+        /* Login & Register Screen */
+        .auth-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            animation: shine 8s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(0deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(360deg); }
+        }
+
+        .logo {
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5em;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .logo .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            margin-top: 5px;
+            letter-spacing: 2px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 5px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: #000;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        /* Main Dashboard */
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #000;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            transition: left 0.3s ease;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .sidebar.open {
+            left: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .close-sidebar {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.2em;
+            cursor: pointer;
+        }
+
+        .profile-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: #000;
+            margin: 0 auto 15px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-avatar input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .profile-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .profile-email {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        .edit-name {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            color: var(--text);
+            padding: 5px 10px;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .menu-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: #000;
+            font-weight: 600;
+        }
+
+        .license-info {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .license-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        .status-dot.expired {
+            background: var(--error);
+        }
+
+        .logout-btn {
+            background: rgba(255, 68, 68, 0.2);
+            color: var(--error);
+            border: 1px solid var(--error);
+            padding: 12px;
+            border-radius: 10px;
+            width: 100%;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--error);
+            color: #fff;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 30px;
+            margin-left: 0;
+            transition: margin-left 0.3s ease;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 2em;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .validation-card, .profile-card, .license-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .key-input {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1em;
+            margin-bottom: 20px;
+            text-align: center;
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .system-message {
+            color: var(--accent);
+            font-size: 0.9em;
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, var(--accent), var(--primary));
+            color: #000;
+            margin-top: 15px;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: #000;
+            padding: 20px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .notification.error {
+            background: var(--error);
+            color: #fff;
+        }
+
+        .notification.warning {
+            background: var(--warning);
+            color: #000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <canvas class="matrix-bg" id="matrixBg"></canvas>
+    
+    <!-- Overlay for Sidebar -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Authentication Screen -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-box">
+            <div class="logo">
+                <h1>Fahz-Hub</h1>
+                <div class="subtitle">AUTHENTICATION SYSTEM</div>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+                <button class="auth-tab" onclick="switchTab('register')">Sign Up</button>
+            </div>
+
+            <!-- Login Form -->
+            <div id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="loginEmail" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password">
+                </div>
+                <button class="btn btn-primary" onclick="login()">SIGN IN</button>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label class="form-label">Display Name</label>
+                    <input type="text" class="form-input" id="regName" placeholder="Enter display name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="regEmail" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="regPassword" placeholder="Create password">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" class="form-input" id="regConfirmPassword" placeholder="Confirm password">
+                </div>
+                <button class="btn btn-primary" onclick="register()">CREATE ACCOUNT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="dashboard" id="dashboard">
+        <!-- Header -->
+        <div class="header">
+            <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+            <div class="user-info">
+                <div class="user-avatar" id="headerAvatar">U</div>
+                <span id="headerName">User</span>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>Account Menu</h3>
+                <button class="close-sidebar" onclick="toggleSidebar()">✕</button>
+            </div>
+
+            <div class="profile-section">
+                <div class="profile-avatar" id="profileAvatar">
+                    U
+                    <input type="file" id="avatarUpload" accept="image/*">
+                </div>
+                <div class="profile-name">
+                    <input type="text" class="edit-name" id="profileName" value="User">
+                </div>
+                <div class="profile-email" id="profileEmail">user@example.com</div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="menu-item active" onclick="showSection('validation')">
+                    🔑 License Validation
+                </li>
+                <li class="menu-item" onclick="showSection('profile')">
+                    👤 Profile Settings
+                </li>
+                <li class="menu-item" onclick="showSection('license')">
+                    📄 License Info
+                </li>
+            </ul>
+
+            <div class="license-info">
+                <div class="license-status">
+                    <div class="status-dot" id="licenseStatusDot"></div>
+                    <span id="licenseStatusText">No Active License</span>
+                </div>
+                <div class="license-expiry" id="licenseExpiry">Expires: Never</div>
+            </div>
+
+            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Validation Section -->
+            <div class="content-section active" id="validationSection">
+                <h2 class="section-title">License Validation</h2>
+                <div class="validation-card">
+                    <div class="validation-subtitle">Enter your Fahz-Hub license key</div>
+                    
+                    <input type="text" class="key-input" id="keyInput" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" maxlength="29">
+                    
+                    <div class="system-message">System: Get Key Here</div>
+                    
+                    <button class="btn btn-primary" onclick="validateKey()">VALIDATE LICENSE</button>
+                    <button class="btn btn-secondary" onclick="goToGenerator()">GET KEY FROM GENERATOR</button>
+                </div>
+            </div>
+
+            <!-- Profile Section -->
+            <div class="content-section" id="profileSection">
+                <h2 class="section-title">Profile Settings</h2>
+                <div class="profile-card">
+                    <div class="form-group">
+                        <label class="form-label">Display Name</label>
+                        <input type="text" class="form-input" id="displayName" placeholder="Enter display name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="displayEmail" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Change Password</label>
+                        <input type="password" class="form-input" id="newPassword" placeholder="New password">
+                    </div>
+                    <button class="btn btn-primary" onclick="updateProfile()">UPDATE PROFILE</button>
+                </div>
+            </div>
+
+            <!-- License Section -->
+            <div class="content-section" id="licenseSection">
+                <h2 class="section-title">License Information</h2>
+                <div class="license-card">
+                    <div class="license-details">
+                        <div class="form-group">
+                            <label class="form-label">Active License Key</label>
+                            <input type="text" class="form-input" id="activeLicenseKey" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Activation Date</label>
+                            <input type="text" class="form-input" id="activationDate" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Expiration Date</label>
+                            <input type="text" class="form-input" id="expirationDate" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Days Remaining</label>
+                            <input type="text" class="form-input" id="daysRemaining" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Valid License Keys
+        const validLicenses = [
+            "FHZB-7X9P-2K8M-4R6T-1W3Q",
+            "FAHZ-Q1W2-E3R4-T5Y6-U7I8",
+            "HUB9-O8P7-I6U5-Y4T3-R2E1",
+            "FZ12-34AB-56CD-78EF-90GH",
+            "AHBX-9PLM-2KNJ-4HRF-8T6Y",
+            "FZH8-7U6B-5I4N-3M2K-1L0P",
+            "BFAH-Z123-4567-890Q-WERT",
+            "HUBF-ASDF-QWER-ZXCV-BNM1",
+            "FAZ2-0H2U-B4E5-S6T7-R8I9",
+            "FHZB-MKLP-QUIZ-VOWS-BCRX",
+            "AHBF-9PL0-8MN7-6KL5-4JH3",
+            "FZHU-B123-4XYZ-5678-9ABC",
+            "BAFH-DEFG-HIJK-LMNO-PQR2",
+            "HUBF-3STU-4VWX-5YZA-6BCD",
+            "FAZH-7EFG-8HIJ-9KLM-0NOP",
+            "BFHA-2QRS-3TUV-4WXY-5Z67",
+            "ZFAH-B890-1CD2-EF3G-H4IJ",
+            "HUBF-5KL6-MN7O-PQ8R-ST9U",
+            "AFBH-ZVOW-ELRS-TNMI-PKJQ",
+            "FHZB-XCRY-PTOS-INAL-DMEB"
+        ];
+
+        // User Management
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('fahzHubUsers')) || {};
+
+        // Matrix Background
+        function initMatrix() {
+            const canvas = document.getElementById('matrixBg');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const chars = 'FAZHUB010101101010101010101010101010101010101010101010101010101010101';
+            const charArray = chars.split('');
+            const fontSize = 14;
+            const columns = canvas.width / fontSize;
+            const drops = [];
+            
+            for(let i = 0; i < columns; i++) {
+                drops[i] = Math.floor(Math.random() * canvas.height / fontSize);
+            }
+            
+            function drawMatrix() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#0f0';
+                ctx.font = fontSize + 'px monospace';
+                
+                for(let i = 0; i < drops.length; i++) {
+                    const text = charArray[Math.floor(Math.random() * charArray.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    
+                    if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            
+            setInterval(drawMatrix, 35);
+        }
+
+        // Authentication Functions
+        function switchTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-tab').forEach(t => {
+                if (t.textContent.toLowerCase().includes(tab)) {
+                    t.classList.add('active');
+                }
+            });
+
+            document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+            document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+        }
+
+        function register() {
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+            if (!name || !email || !password) {
+                showNotification('Please fill all fields', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showNotification('Passwords do not match', 'error');
+                return;
+            }
+
+            if (users[email]) {
+                showNotification('Email already registered', 'error');
+                return;
+            }
+
+            // Create new user
+            users[email] = {
+                name: name,
+                email: email,
+                password: password,
+                avatar: name.charAt(0).toUpperCase(),
+                license: null,
+                activationDate: null,
+                expirationDate: null
+            };
+
+            localStorage.setItem('fahzHubUsers', JSON.stringify(users));
+            showNotification('Account created successfully! Please sign in.', 'success');
+            switchTab('login');
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showNotification('Please fill all fields', 'error');
+                return;
+            }
+
+            const user = users[email];
+
+            if (!user || user.password !== password) {
+                showNotification('Invalid email or password', 'error');
+                return;
+            }
+
+            currentUser = user;
+            localStorage.setItem('fahzHubCurrentUser', JSON.stringify(user));
+            showDashboard();
+            showNotification(`Welcome back, ${user.name}!`, 'success');
+        }
+
+        function showDashboard() {
+            document.getElementById('authContainer').classList.add('hidden');
+            document.getElementById('dashboard').style.display = 'block';
+            updateUserInterface();
+        }
+
+        function updateUserInterface() {
+            if (!currentUser) return;
+
+            // Update header
+            document.getElementById('headerAvatar').textContent = currentUser.avatar;
+            document.getElementById('headerName').textContent = currentUser.name;
+
+            // Update sidebar
+            document.getElementById('profileAvatar').textContent = currentUser.avatar;
+            document.getElementById('profileName').value = currentUser.name;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+
+            // Update profile section
+            document.getElementById('displayName').value = currentUser.name;
+            document.getElementById('displayEmail').value = currentUser.email;
+
+            // Update license info
+            updateLicenseInfo();
+        }
+
+        function updateLicenseInfo() {
+            const statusDot = document.getElementById('licenseStatusDot');
+            const statusText = document.getElementById('licenseStatusText');
+            const expiryText = document.getElementById('licenseExpiry');
+            const activeKey = document.getElementById('activeLicenseKey');
+            const activationDate = document.getElementById('activationDate');
+            const expirationDate = document.getElementById('expirationDate');
+            const daysRemaining = document.getElementById('daysRemaining');
+
+            if (currentUser.license) {
+                statusDot.className = 'status-dot';
+                statusText.textContent = 'License Active';
+                expiryText.textContent = `Expires: ${currentUser.expirationDate || 'Never'}`;
+                
+                activeKey.value = currentUser.license;
+                activationDate.value = currentUser.activationDate || 'N/A';
+                expirationDate.value = currentUser.expirationDate || 'Never';
+                
+                if (currentUser.expirationDate) {
+                    const expDate = new Date(currentUser.expirationDate);
+                    const today = new Date();
+                    const diffTime = expDate - today;
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    daysRemaining.value = diffDays > 0 ? `${diffDays} days` : 'Expired';
+                    
+                    if (diffDays <= 0) {
+                        statusDot.classList.add('expired');
+                        statusText.textContent = 'License Expired';
+                    }
+                } else {
+                    daysRemaining.value = 'Unlimited';
+                }
+            } else {
+                statusDot.className = 'status-dot expired';
+                statusText.textContent = 'No Active License';
+                expiryText.textContent = 'Expires: Never';
+                
+                activeKey.value = 'No active license';
+                activationDate.value = 'N/A';
+                expirationDate.value = 'N/A';
+                daysRemaining.value = 'N/A';
+            }
+        }
+
+        // UI Functions
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        function showSection(section) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            
+            document.getElementById(section + 'Section').classList.add('active');
+            document.querySelector(`.menu-item:nth-child(${section === 'validation' ? 1 : section === 'profile' ? 2 : 3})`).classList.add('active');
+        }
+
+        // Key Validation
+        function validateKey() {
+            const keyInput = document.getElementById('keyInput');
+            const inputKey = keyInput.value.trim().toUpperCase();
+            
+            const keyFormat = /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+            
+            if (!keyFormat.test(inputKey)) {
+                showNotification("Invalid key format! Use: XXXX-XXXX-XXXX-XXXX-XXXX", "error");
+                return;
+            }
+            
+            if (validLicenses.includes(inputKey)) {
+                // Activate license for current user
+                currentUser.license = inputKey;
+                currentUser.activationDate = new Date().toLocaleDateString();
+                currentUser.expirationDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString(); // 30 days
+                
+                // Update user in storage
+                users[currentUser.email] = currentUser;
+                localStorage.setItem('fahzHubUsers', JSON.stringify(users));
+                localStorage.setItem('fahzHubCurrentUser', JSON.stringify(currentUser));
+                
+                showNotification("✅ License activated! Valid for 30 days.", "success");
+                updateLicenseInfo();
+                
+                keyInput.value = "";
+            } else {
+                showNotification("❌ Key is not Valid!", "error");
+                keyInput.value = "";
+                keyInput.focus();
+            }
+        }
+
+        function goToGenerator() {
+            window.open('https://fahz-keygenerator.vercel.app', '_blank');
+        }
+
+        function updateProfile() {
+            const newName = document.getElementById('displayName').value;
+            const newEmail = document.getElementById('displayEmail').value;
+            const newPassword = document.getElementById('newPassword').value;
+
+            if (!newName || !newEmail) {
+                showNotification('Please fill required fields', 'error');
+                return;
+            }
+
+            // Update user data
+            const oldEmail = currentUser.email;
+            currentUser.name = newName;
+            currentUser.email = newEmail;
+            currentUser.avatar = newName.charAt(0).toUpperCase();
+
+            if (newPassword) {
+                currentUser.password = newPassword;
+            }
+
+            // Update storage
+            delete users[oldEmail];
+            users[newEmail] = currentUser;
+            localStorage.setItem('fahzHubUsers', JSON.stringify(users));
+            localStorage.setItem('fahzHubCurrentUser', JSON.stringify(currentUser));
+
+            updateUserInterface();
+            showNotification('Profile updated successfully!', 'success');
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('fahzHubCurrentUser');
+            
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('authContainer').classList.remove('hidden');
+            
+            showNotification('Logged out successfully', 'success');
+        }
+
+        // Notification System
+        function showNotification(message, type = "success") {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, type === "success" ? 5000 : 3000);
+        }
+
+        // Auto-format key input
+        document.getElementById('keyInput').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/[^A-Z0-9]/g, '').toUpperCase();
+            
+            if (value.length > 20) {
+                value = value.substring(0, 20);
+            }
+            
+            let formatted = '';
+            for (let i = 0; i < value.length; i++) {
+                if (i > 0 && i % 4 === 0) {
+                    formatted += '-';
+                }
+                formatted += value[i];
+            }
+            
+            e.target.value = formatted;
+        });
+
+        // Enter key to validate
+        document.getElementById('keyInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                validateKey();
+            }
+        });
+
+        // Avatar upload
+        document.getElementById('avatarUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // In a real app, you'd upload and store the image URL
+                    // For now, we'll just show a success message
+                    showNotification('Avatar updated successfully!', 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Initialize
+        window.addEventListener('load', function() {
+            initMatrix();
+            
+            // Check if user is already logged in
+            const savedUser = localStorage.getItem('fahzHubCurrentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showDashboard();
+            }
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            const canvas = document.getElementById('matrixBg');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Close sidebar when clicking overlay
+        document.getElementById('overlay').addEventListener('click', toggleSidebar);
+    </script>
+</body>
+</html>
